@@ -230,11 +230,17 @@ const { isOpen, triggerAttrs, contentAttrs, toggle } = useDisclosure({
   &.cat-card--panel {
     .card-header {
       background-color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-text-l));
-      color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-text-invert-l));
+      color: var(--bulma-scheme-main);
     }
 
     :deep(.card-header-title) {
       color: inherit;
+    }
+
+    // The usual hover color is close to the page color, which would hide the title
+    // and the focus ring. Take Bulma's hover step from the header's own color instead.
+    .cat-card-trigger:hover {
+      background-color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), calc(var(--bulma-text-l) + var(--bulma-hover-background-l-delta)));
     }
 
     // Dark in the light theme and light in the dark one, this header hides the
