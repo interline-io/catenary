@@ -53,6 +53,8 @@ function decodeURI (uri: string): string {
   }
 }
 
+// The URL as written, or a blank page when it could run a script. The checks read a
+// decoded copy, which shows a script scheme that encoding would hide.
 export function sanitizeUrl (url: string): string {
   if (!url) {
     return BLANK_URL
@@ -75,19 +77,19 @@ export function sanitizeUrl (url: string): string {
         || decodedUrl.match(htmlCtrlEntityRegex)
         || decodedUrl.match(whitespaceEscapeCharsRegex)
   } while (charsToDecode && charsToDecode.length > 0)
-  const sanitizedUrl = decodedUrl
-  if (!sanitizedUrl) {
+  if (!decodedUrl) {
     return BLANK_URL
   }
 
-  if (isRelativeUrlWithoutProtocol(sanitizedUrl)) {
-    return sanitizedUrl
+  const trimmedUrl = url.trim()
+  if (isRelativeUrlWithoutProtocol(decodedUrl)) {
+    return trimmedUrl
   }
 
-  const urlSchemeParseResults = sanitizedUrl.match(urlSchemeRegex)
+  const urlSchemeParseResults = decodedUrl.match(urlSchemeRegex)
 
   if (!urlSchemeParseResults) {
-    return sanitizedUrl
+    return trimmedUrl
   }
 
   const urlScheme = urlSchemeParseResults[0]
@@ -96,5 +98,5 @@ export function sanitizeUrl (url: string): string {
     return BLANK_URL
   }
 
-  return sanitizedUrl
+  return trimmedUrl
 }
