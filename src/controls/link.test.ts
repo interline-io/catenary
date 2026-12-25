@@ -4,7 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import CatLink, { resetLinkWarnings } from './link.vue'
-import { LinkRoutesKey } from './types'
+import { LinkComponentKey, LinkRoutesKey } from './types'
 import { axe } from '../testutil/axe'
 
 const Stub = defineComponent({ render: () => h('div') })
@@ -60,6 +60,17 @@ describe('cat-link', () => {
     expect(a.classes()).not.toContain('cat-link-unresolved')
     await a.trigger('click')
     expect(onClick).toHaveBeenCalled()
+  })
+
+  it('renders the link component the app provides', async () => {
+    const router = makeRouter()
+    const AppLink = defineComponent({ props: ['to'], setup: (props, { slots }) => () => h('a', { 'href': router.resolve(props.to).href, 'data-app-link': '' }, slots.default?.()) })
+    const wrapper = mount(CatLink, {
+      props: { to: { name: 'station', params: { id: '3' } } },
+      slots: { default: 'Go' },
+      global: { plugins: [router], provide: { [LinkComponentKey as symbol]: AppLink } }
+    })
+    expect(wrapper.get('a[data-app-link]').attributes('href')).toBe('/stations/3')
   })
 
   describe('unresolved fallback', () => {

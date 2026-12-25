@@ -4,7 +4,7 @@
  */
 
 // Core variants and sizes that most components support
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { Component, ComputedRef, InjectionKey } from 'vue'
 
 export const CoreVariants = ['primary', 'link', 'info', 'success', 'warning', 'danger'] as const
 export type CoreVariant = typeof CoreVariants[number]
@@ -221,3 +221,7 @@ export const RadioGroupNameKey: InjectionKey<ComputedRef<string | undefined>> = 
  * Consumers provide a Record<string, string> mapping route keys to vue-router route names.
  */
 export const LinkRoutesKey: InjectionKey<Record<string, string>> = Symbol('linkRoutes')
+
+// Injection key for the component cat-link renders in place of vue-router's
+// RouterLink, such as Nuxt's NuxtLink. It must accept `to`.
+export const LinkComponentKey: InjectionKey<Component> = Symbol('linkComponent')

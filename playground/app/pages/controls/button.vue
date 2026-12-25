@@ -109,6 +109,25 @@
         </div>
       </demo-box>
 
+      <demo-box label="Links">
+        <p class="mb-3">
+          A button that goes somewhere is a link. Give it <code>to</code> or <code>route-key</code> for a route, as on
+          <code>&lt;cat-link&gt;</code>, or <code>href</code> for a page outside the app. A disabled or loading one
+          renders as a <code>&lt;button&gt;</code>, since a link cannot be disabled.
+        </p>
+        <div class="buttons">
+          <cat-button variant="primary" :to="{ name: 'controls-link' }" icon-right="arrow-right">
+            Link component
+          </cat-button>
+          <cat-button href="https://bulma.io/documentation/elements/button/" target="_blank" icon-right="open-in-new">
+            Bulma's buttons
+          </cat-button>
+          <cat-button :to="{ name: 'controls-link' }" disabled>
+            Disabled
+          </cat-button>
+        </div>
+      </demo-box>
+
       <demo-box label="Full Width">
         <cat-button variant="primary" fullwidth>
           Full Width Button
@@ -184,7 +203,7 @@
           { label: 'WCAG SC 4.1.2: Name, Role, Value', url: 'https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html', note: 'icon-only buttons need an accessible name' },
         ]"
         :keyboard="[
-          { key: 'Space', description: 'Activates the button.' },
+          { key: 'Space', description: 'Activates the button. A link takes Enter only.' },
           { key: 'Enter', description: 'Activates the button.' },
         ]"
       >

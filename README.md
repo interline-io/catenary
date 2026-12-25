@@ -76,6 +76,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 No Nuxt module configuration is needed. The plugin handles global registration of all `cat-*` components.
 
+`cat-link`, and a `cat-button` that goes to a route, render Vue Router's `RouterLink`. To keep the prefetching `NuxtLink` does, provide that component in the same plugin:
+
+```ts
+import { LinkComponentKey } from '@interline-io/catenary'
+import { NuxtLink } from '#components'
+
+nuxtApp.vueApp.provide(LinkComponentKey, NuxtLink)
+```
+
 ### Bulma and icon CSS
 
 The `@interline-io/catenary/style.css` export includes the component-scoped styles extracted from the library. It does **not** include the full Bulma stylesheet, which you load in your app's global styles:
@@ -114,7 +123,7 @@ Two opt-in plugin options, both off by default:
 
 | Component | Tag | Description |
 |-----------|-----|-------------|
-| CatButton | `<cat-button>` | Button with variants, sizes, loading state, icons |
+| CatButton | `<cat-button>` | Button with variants, sizes, loading state, icons. Renders a link when given `to`, `route-key` or `href` |
 | CatSplitButton | `<cat-split-button>` | Button with an attached dropdown of related actions |
 | CatCheckbox | `<cat-checkbox>` | Checkbox with v-model support |
 | CatCheckboxGroup | `<cat-checkbox-group>` | Multiple checkboxes from an options array |
