@@ -663,7 +663,6 @@ input[type="search"]::-webkit-search-decoration {
   color: inherit;
 
   &:focus-visible {
-    outline: 2px solid var(--bulma-link-on-scheme);
     outline-offset: -2px;
   }
 }

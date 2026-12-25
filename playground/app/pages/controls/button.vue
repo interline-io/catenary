@@ -190,7 +190,7 @@
       >
         <template #notes>
           <p class="mt-3">
-            <code>&lt;cat-button&gt;</code> renders as a native <code>&lt;button&gt;</code>, so all standard browser keyboard, focus, and form behaviors apply. Bulma's default focus ring is overridden with a <code>:focus-visible</code> outline that meets WCAG SC 1.4.11 (3:1 contrast) on the colored variants. Mouse clicks don't trigger the focus outline (only keyboard / programmatic focus does).
+            <code>&lt;cat-button&gt;</code> renders as a native <code>&lt;button&gt;</code>, so all standard browser keyboard, focus, and form behaviors apply. Bulma's default focus ring is overridden with a <code>:focus-visible</code> outline that meets WCAG SC 1.4.11 (3:1 contrast) on every variant, in both themes. Mouse clicks don't trigger the focus outline (only keyboard / programmatic focus does).
           </p>
           <p class="mt-3">
             Icon-only buttons render no text, so they need an explicit accessible name: pass <code>aria-label</code> (declared as a prop, so it typechecks under <code>strictTemplates</code>). Use the <code>title</code> prop for an advisory native tooltip when helpful.

@@ -68,8 +68,8 @@ Catenary is intentionally **Bulma-first**: reach for Bulma helpers/variables bef
   background-color: var(--bulma-scheme-main);
 }
 
-.cat-thing:focus-visible {
-  outline: 2px solid var(--bulma-link-on-scheme);
+.cat-thing.is-active {
+  border-color: var(--bulma-link-on-scheme);
 }
 ```
 
@@ -77,11 +77,13 @@ Catenary is intentionally **Bulma-first**: reach for Bulma helpers/variables bef
 
 | Use | Token | Why |
 |---|---|---|
-| Text or an indicator **on the page background** — an active label, an underline, a focus ring | `var(--bulma-link-on-scheme)` | The `-on-scheme` variants are the ones that shift for the background behind them (`rgb(35,77,140)` light, `rgb(89,139,214)` dark) |
+| Text or an indicator **on the page background** — an active label, an underline | `var(--bulma-link-on-scheme)` | The `-on-scheme` variants are the ones that shift for the background behind them (`rgb(35,77,140)` light, `rgb(89,139,214)` dark) |
 | A **filled surface** — a button, a marker, a selected pill | `var(--bulma-primary)` for the fill, `var(--bulma-primary-invert)` for the text on it | The pair is designed to be legible together, so don't pick white or black by eye |
 | A **translucent scrim** | `hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-scheme-main-l), 0.8)` | A solid token cannot carry alpha; the scheme's HSL parts can |
 
 Getting this wrong is subtle rather than obvious: converting `cat-tabs` to `var(--bulma-link)` fixed 30 of its 45 dark-mode contrast failures and left 15, because the active-tab color still did not move. Measure the token in both themes rather than assuming the name implies adaptation.
+
+**Focus rings come from `src/focus.scss`.** It gives every link, button and Bulma control a ring that shows in both themes, whatever the app's `$link`. A component adds its own `:focus-visible` rule only to inset the ring or to suit a colored surface, and takes the color from a runtime token, never a fixed white or black.
 
 Components generally have their own token set too — `--bulma-tabs-link-active-color`, `--bulma-dropdown-item-color` — which resolve to the right thing *and* let a consumer restyle the component. Prefer those over the generic token when one exists.
 
@@ -103,8 +105,8 @@ Components generally have their own token set too — `--bulma-tabs-link-active-
 
 ```scss
 // Avoid
-.cat-thing:focus-visible {
-  outline: 2px solid var(--bulma-link, #485fc7);
+.cat-thing.is-active {
+  border-color: var(--bulma-link, #485fc7);
 }
 ```
 

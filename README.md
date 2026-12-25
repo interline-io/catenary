@@ -78,7 +78,7 @@ No Nuxt module configuration is needed. The plugin handles global registration o
 
 ### Bulma and icon CSS
 
-The `@interline-io/catenary/style.css` export includes the component-scoped styles extracted from the library. It does **not** include the full Bulma stylesheet, which you load in your app's global styles:
+The `@interline-io/catenary/style.css` export includes the component-scoped styles extracted from the library, and the shared [keyboard focus](#keyboard-focus) styles. It does **not** include the full Bulma stylesheet, which you load in your app's global styles:
 
 ```scss
 // In your app's main stylesheet or entry point
@@ -107,6 +107,18 @@ Two opt-in plugin options, both off by default:
 
 - `strictIcons: 'warn' | 'error'` reports a name that is not registered, which would show nothing without the webfont. `'warn'` logs once per name outside production; `'error'` throws while rendering, for test suites.
 - `iconSprite: true` draws each icon as a `<use>` of a shared `<symbol>`, so each path appears once per page. Place `<cat-icon-sprite />` once, last in your root layout. It holds every registered icon rather than only the page's, because a server render cannot know the icons of async components that render after it; that also keeps hydration in step. Without a mounted sprite, icons fall back to inline paths and warn in development.
+
+### Keyboard focus
+
+Every control shows keyboard focus in both themes, and so do your app's own links, plain buttons and Bulma `.button`s. The color is your `$link`, in the shade Bulma adjusts for contrast with each theme. A control on a colored surface, such as a message's close button, uses a text color instead. To use another color, set Bulma's focus variables on `body`, with a lightness that stands out in both themes:
+
+```scss
+body {
+  --bulma-focus-h: 270deg;
+  --bulma-focus-s: 60%;
+  --bulma-focus-l: 60%;
+}
+```
 
 ## Components
 

@@ -192,7 +192,6 @@ const { isOpen, triggerAttrs, contentAttrs, toggle } = useDisclosure({
     // Inset the outline: the trigger stretches to the header's edges, so a
     // positive offset would be clipped by the card's overflow.
     &:focus-visible {
-      outline: 2px solid var(--bulma-link-on-scheme);
       outline-offset: -2px;
     }
   }
@@ -236,6 +235,14 @@ const { isOpen, triggerAttrs, contentAttrs, toggle } = useDisclosure({
 
     :deep(.card-header-title) {
       color: inherit;
+    }
+
+    // Dark in the light theme and light in the dark one, this header hides the
+    // usual focus color. The page color stands out in both, drawn far enough in
+    // that the header also shows outside the ring.
+    .cat-card-trigger:focus-visible {
+      outline-color: var(--bulma-scheme-main);
+      outline-offset: -4px;
     }
   }
 }

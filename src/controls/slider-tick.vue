@@ -56,11 +56,6 @@ button.cat-slider-tick {
     &:hover {
       color: var(--bulma-link-on-scheme);
     }
-
-    &:focus-visible {
-      outline: 2px solid var(--bulma-link-on-scheme);
-      outline-offset: 2px;
-    }
   }
 }
 </style>
