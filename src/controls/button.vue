@@ -39,6 +39,8 @@ import type { ButtonVariant, ButtonSize } from './types'
 import CatIcon from './icon.vue'
 import IconGlyph from './icon-glyph.vue'
 import CatLink from './link.vue'
+import { NativeButton, NativeLink } from '../util/native-element'
+import { BLANK_URL, sanitizeUrl } from '../util/sanitize'
 
 /**
  * Button component with Bulma styling.
@@ -131,7 +133,7 @@ interface Props {
   routeKey?: string
 
   // URL this button goes to, for a page outside the app's router. Renders an
-  // `<a>` styled as a button.
+  // `<a>` styled as a button. A URL that could run a script opens a blank page.
   href?: string
 
   // Where a link opens, such as `_blank` for a new tab.
@@ -259,9 +261,12 @@ const root = computed(() => {
     return { is: CatLink, props: { to: props.to, routeKey: props.routeKey, target: props.target } }
   }
   if (!disabled && props.href) {
-    return { is: 'a', props: { href: props.href, target: props.target } }
+    // Only the verdict of sanitizeUrl counts. The URL it returns is decoded, so an
+    // encoded query would arrive changed.
+    const href = sanitizeUrl(props.href) === BLANK_URL ? BLANK_URL : props.href
+    return { is: NativeLink, props: { href, target: props.target } }
   }
-  return { is: 'button', props: { type: props.type, disabled } }
+  return { is: NativeButton, props: { type: props.type, disabled } }
 })
 
 const buttonClasses = computed(() => {

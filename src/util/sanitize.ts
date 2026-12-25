@@ -31,7 +31,8 @@ const htmlCtrlEntityRegex = /&(newline|tab);/gi
 const urlSchemeRegex = /^.+(?::|&colon;)/gim
 /* eslint-enable no-control-regex */
 const relativeFirstCharacters = ['.', '/']
-const BLANK_URL = 'about:blank'
+// What sanitizeUrl returns for a URL it blocks.
+export const BLANK_URL = 'about:blank'
 const whitespaceEscapeCharsRegex = /(\\|%5[cC])((%(6[eE]|72|74))|[nrt])/g
 
 function isRelativeUrlWithoutProtocol (url: string): boolean {

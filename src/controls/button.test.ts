@@ -224,6 +224,12 @@ describe('CatButton', () => {
     })
   })
 
+  it('renders native elements in an app with components named Button and A', () => {
+    const global = { components: { Button: CatButton, A: CatButton } }
+    expect(mount(CatButton, { global }).findAll('button')).toHaveLength(1)
+    expect(mount(CatButton, { props: { href: '/export.csv' }, global }).findAll('a')).toHaveLength(1)
+  })
+
   describe('as a link', () => {
     async function mountLinkButton (props: Record<string, unknown>) {
       const stub = { render: () => null }
@@ -248,6 +254,17 @@ describe('CatButton', () => {
       const { wrapper } = await mountLinkButton({ href: 'https://example.com/', target: '_blank' })
       expect(wrapper.find('button').exists()).toBe(false)
       expect(wrapper.get('a.button.is-primary').attributes()).toMatchObject({ href: 'https://example.com/', target: '_blank' })
+    })
+
+    it.each(['javascript:alert(1)', ' java\nscript:alert(1)', 'data:text/html,hi'])('does not link to %j', async (href) => {
+      const { wrapper } = await mountLinkButton({ href })
+      expect(wrapper.get('a.button').attributes('href')).toBe('about:blank')
+    })
+
+    it('keeps an encoded href as written', async () => {
+      const href = 'https://example.com/?next=https%3A%2F%2Fexample.org%2F%3Fa%3D1%26b%3D2'
+      const { wrapper } = await mountLinkButton({ href })
+      expect(wrapper.get('a.button').attributes('href')).toBe(href)
     })
 
     it('goes to a route without reloading the page, and still emits click', async () => {
