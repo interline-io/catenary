@@ -1,5 +1,23 @@
 # @interline-io/catenary
 
+## 0.22.0
+
+### Minor Changes
+
+- [#138](https://github.com/interline-io/catenary/pull/138) [`eb5f673`](https://github.com/interline-io/catenary/commit/eb5f6733c462a544396d1be2be7a72acf2414fdd) Thanks [@irees](https://github.com/irees)! - Links, buttons, pagers, close buttons, selects, switches and sliders show keyboard focus with at least 3:1 contrast in both themes, whatever the app's `$link`. Bulma draws focus in the raw link color, which can fade into a light page or a dark one, and removes the outline from its buttons and pagers. A colored `cat-button` added a white ring, which a light page hid. Focus now takes the shade Bulma adjusts for contrast with each theme. Every link and button gets the same ring, with a gap in the page color that keeps the ring visible on tinted and dark panels. Fields keep their border and glow, and show an outline in forced-colors mode.
+
+  These styles reach an app's own markup too: `a`, `button`, `summary`, `.button`, `.delete` and `.pagination-*`. A focused field takes the new shade on its border and glow, after a mouse click as well. To use another color, set Bulma's `--bulma-focus-h`, `--bulma-focus-s` and `--bulma-focus-l` on `body`. A lightness set on `:root` no longer applies.
+
+  A `cat-card` with `variant="panel"` keeps its title readable in both themes. The title was white on light gray in the dark theme. In the light theme, an expandable panel's header turned nearly white under the pointer and hid the title.
+
+- [#139](https://github.com/interline-io/catenary/pull/139) [`f32e318`](https://github.com/interline-io/catenary/commit/f32e3182f6e43a27b7af4034de52f08d0671ed2f) Thanks [@irees](https://github.com/irees)! - `cat-button` renders a link when it goes somewhere, so a link that looks like a button gets the same markup, icons and focus ring as one. `to` and `route-key` go to a route through `cat-link`, and `href` goes to a page outside the app's router, with `target` for a new tab. A disabled or loading one renders as a disabled `<button>`, since a link cannot be disabled. An `href` that could run a script, such as a `javascript:` URL, opens a blank page instead, as in `cat-safelink`.
+
+  `cat-link` can render an app's own link component in place of Vue Router's `RouterLink`. Provide the component under the new `LinkComponentKey`, such as `NuxtLink` to keep its prefetching.
+
+### Patch Changes
+
+- [#140](https://github.com/interline-io/catenary/pull/140) [`f03681a`](https://github.com/interline-io/catenary/commit/f03681a37075e59c8b4038f589c2d350e67ea99d) Thanks [@irees](https://github.com/irees)! - `cat-safelink` shows, opens and copies the URL as written. It used to decode the URL first, which could lead to a different address: `%2F` became a slash, and `%26` started a second query parameter. An encoded URL now shows its encoding, such as `%20` for a space. `sanitizeUrl` likewise returns a safe URL unchanged, apart from surrounding space. Both still replace a URL that could run a script with `about:blank`.
+
 ## 0.21.0
 
 ### Minor Changes
