@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, inject, defineAsyncComponent, onMounted, ref, useAttrs, watch } from 'vue'
 import type { Router, RouteLocationRaw, RouteLocationNamedRaw } from 'vue-router'
-import { LinkRoutesKey } from './types'
+import { LinkComponentKey, LinkRoutesKey } from './types'
 import { filterAttrs } from '../util/attrs'
 
 defineOptions({
@@ -30,9 +30,10 @@ const routes = inject(LinkRoutesKey, {})
 const instance = getCurrentInstance()
 const router: Router | null = instance?.appContext.config.globalProperties.$router ?? null
 
-// Only resolve RouterLink when a router is actually installed
+// Only resolve RouterLink when a router is actually installed and the app has not
+// provided a link component of its own
 const linkComponent = router
-  ? defineAsyncComponent(() => import('vue-router').then(m => m.RouterLink))
+  ? inject(LinkComponentKey, null) ?? defineAsyncComponent(() => import('vue-router').then(m => m.RouterLink))
   : 'span'
 
 // Own properties only: `routes.constructor` would otherwise count as mapped.

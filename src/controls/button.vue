@@ -1,10 +1,9 @@
 <template>
   <div class="control">
-    <button
+    <component
+      :is="root.is"
       class="button"
       :class="buttonClasses"
-      :disabled="disabled || loading"
-      :type="type"
       :aria-label="ariaLabel"
       :aria-pressed="ariaPressed"
       :aria-expanded="ariaExpanded"
@@ -12,7 +11,7 @@
       :aria-controls="ariaControls"
       :aria-busy="loading || undefined"
       :title="title"
-      v-bind="$attrs"
+      v-bind="{ ...root.props, ...$attrs }"
       @click="handleClick"
     >
       <span v-if="loading" class="icon is-small" aria-hidden="true">
@@ -29,15 +28,19 @@
         <slot>{{ label }}</slot>
       </span>
       <cat-icon v-if="iconRight && !loading" :icon="iconRight" :size="iconSize" />
-    </button>
+    </component>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import type { ButtonVariant, ButtonSize } from './types'
 import CatIcon from './icon.vue'
 import IconGlyph from './icon-glyph.vue'
+import CatLink from './link.vue'
+import { NativeButton, NativeLink } from '../util/native-element'
+import { BLANK_URL, sanitizeUrl } from '../util/sanitize'
 
 /**
  * Button component with Bulma styling.
@@ -48,6 +51,7 @@ import IconGlyph from './icon-glyph.vue'
  * <cat-button>Click me</cat-button>
  * <cat-button variant="primary" @click="handleClick">Save</cat-button>
  * <cat-button variant="danger" :loading="isLoading">Delete</cat-button>
+ * <cat-button :to="{ name: 'stations' }">Stations</cat-button>
  */
 
 // Inherit native button attributes
@@ -121,6 +125,19 @@ interface Props {
    * @default 'button'
    */
   type?: 'button' | 'submit' | 'reset'
+
+  // Route this button goes to. Renders a `cat-link` styled as a button.
+  to?: RouteLocationRaw
+
+  // Key of a route in the app's route map, as on `cat-link`.
+  routeKey?: string
+
+  // URL this button goes to, for a page outside the app's router. Renders an
+  // `<a>` styled as a button. A URL that could run a script opens a blank page.
+  href?: string
+
+  // Where a link opens, such as `_blank` for a new tab.
+  target?: string
 
   /**
    * Render an icon-only button. The MDI icon becomes the button's sole content
@@ -217,6 +234,10 @@ const props = withDefaults(defineProps<Props>(), {
   fullwidth: false,
   rounded: false,
   type: 'button',
+  to: undefined,
+  routeKey: undefined,
+  href: undefined,
+  target: undefined,
   icon: undefined,
   iconLeft: undefined,
   iconRight: undefined,
@@ -232,6 +253,21 @@ const props = withDefaults(defineProps<Props>(), {
 
 const isIconOnly = computed((): boolean =>
   !!props.icon && !props.label && !props.iconLeft && !props.iconRight && !slots.default)
+
+// A link cannot be disabled, so a disabled or loading one renders as a button.
+const root = computed(() => {
+  const disabled = props.disabled || props.loading
+  if (!disabled && (props.to || props.routeKey)) {
+    return { is: CatLink, props: { to: props.to, routeKey: props.routeKey, target: props.target } }
+  }
+  if (!disabled && props.href) {
+    // Only the verdict of sanitizeUrl counts. The URL it returns is decoded, so an
+    // encoded query would arrive changed.
+    const href = sanitizeUrl(props.href) === BLANK_URL ? BLANK_URL : props.href
+    return { is: NativeLink, props: { href, target: props.target } }
+  }
+  return { is: NativeButton, props: { type: props.type, disabled } }
+})
 
 const buttonClasses = computed(() => {
   const classes: string[] = []

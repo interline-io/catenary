@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import CatButton from './button.vue'
+import { LinkRoutesKey } from './types'
 import {
   mountComponent,
   variantProps,
@@ -217,6 +220,73 @@ describe('CatButton', () => {
       const button = wrapper.find('button')
       for (const attr of ['aria-pressed', 'aria-expanded', 'aria-haspopup', 'aria-controls']) {
         expect(button.attributes(attr)).toBeUndefined()
+      }
+    })
+  })
+
+  it('renders native elements in an app with components named Button and A', () => {
+    const global = { components: { Button: CatButton, A: CatButton } }
+    expect(mount(CatButton, { global }).findAll('button')).toHaveLength(1)
+    expect(mount(CatButton, { props: { href: '/export.csv' }, global }).findAll('a')).toHaveLength(1)
+  })
+
+  describe('as a link', () => {
+    async function mountLinkButton (props: Record<string, unknown>) {
+      const stub = { render: () => null }
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: '/', component: stub },
+          { path: '/stations/:id', name: 'station', component: stub }
+        ]
+      })
+      const wrapper = mount(CatButton, {
+        props: { variant: 'primary', ...props },
+        slots: { default: 'Stations' },
+        global: { plugins: [router], provide: { [LinkRoutesKey as symbol]: { st: 'station' } } }
+      })
+      await router.push('/')
+      await flushPromises()
+      return { wrapper, router }
+    }
+
+    it('renders an href as a plain link', async () => {
+      const { wrapper } = await mountLinkButton({ href: 'https://example.com/', target: '_blank' })
+      expect(wrapper.find('button').exists()).toBe(false)
+      expect(wrapper.get('a.button.is-primary').attributes()).toMatchObject({ href: 'https://example.com/', target: '_blank' })
+    })
+
+    it.each(['javascript:alert(1)', ' java\nscript:alert(1)', 'data:text/html,hi'])('does not link to %j', async (href) => {
+      const { wrapper } = await mountLinkButton({ href })
+      expect(wrapper.get('a.button').attributes('href')).toBe('about:blank')
+    })
+
+    it('keeps an encoded href as written', async () => {
+      const href = 'https://example.com/?next=https%3A%2F%2Fexample.org%2F%3Fa%3D1%26b%3D2'
+      const { wrapper } = await mountLinkButton({ href })
+      expect(wrapper.get('a.button').attributes('href')).toBe(href)
+    })
+
+    it('goes to a route without reloading the page, and still emits click', async () => {
+      const { wrapper, router } = await mountLinkButton({ to: { name: 'station', params: { id: '7' } } })
+      const link = wrapper.get('a.button.is-primary')
+      expect(link.attributes('href')).toBe('/stations/7')
+      await link.trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.fullPath).toBe('/stations/7')
+      expect(wrapper.emitted('click')).toHaveLength(1)
+    })
+
+    it('resolves a route key through the route map', async () => {
+      const { wrapper } = await mountLinkButton({ routeKey: 'st', to: { params: { id: '7' } } })
+      expect(wrapper.get('a.button').attributes('href')).toBe('/stations/7')
+    })
+
+    it.each([{ disabled: true }, { loading: true }])('cannot be followed while %o', async (state) => {
+      for (const target of [{ to: '/stations/7' }, { href: 'https://example.com/' }]) {
+        const { wrapper } = await mountLinkButton({ ...target, ...state })
+        expect(wrapper.find('a').exists()).toBe(false)
+        expect(wrapper.get('button').attributes('disabled')).toBeDefined()
       }
     })
   })
