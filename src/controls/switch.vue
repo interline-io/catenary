@@ -154,6 +154,8 @@ function handleChange (event: Event) {
   input[type="checkbox"]:focus-visible + .check {
     outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
     outline-offset: 2px;
+    // Page color in the gap, so the ring also shows on a tinted panel.
+    box-shadow: 0 0 0 2px var(--bulma-scheme-main);
   }
 
   .check {

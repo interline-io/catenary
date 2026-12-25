@@ -1006,7 +1006,6 @@ defineExpose({ close, focus: () => inputRef.value?.focus() })
 }
 
 .cat-datepicker-toggle:focus-visible {
-  outline: 2px solid var(--bulma-link-on-scheme);
   outline-offset: -2px;
 }
 

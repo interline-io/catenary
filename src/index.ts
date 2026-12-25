@@ -1,5 +1,6 @@
 import type { App, Plugin } from 'vue'
 import { IconContextKey, createIconContext, registerIcons } from './util/icons'
+import './focus.scss'
 
 import CatButton from './controls/button.vue'
 import CatCard from './controls/card.vue'

@@ -192,7 +192,6 @@ const { isOpen, triggerAttrs, contentAttrs, toggle } = useDisclosure({
     // Inset the outline: the trigger stretches to the header's edges, so a
     // positive offset would be clipped by the card's overflow.
     &:focus-visible {
-      outline: 2px solid var(--bulma-link-on-scheme);
       outline-offset: -2px;
     }
   }
@@ -231,11 +230,25 @@ const { isOpen, triggerAttrs, contentAttrs, toggle } = useDisclosure({
   &.cat-card--panel {
     .card-header {
       background-color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-text-l));
-      color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-text-invert-l));
+      color: var(--bulma-scheme-main);
     }
 
     :deep(.card-header-title) {
       color: inherit;
+    }
+
+    // The usual hover color is close to the page color, which would hide the title
+    // and the focus ring. Take Bulma's hover step from the header's own color instead.
+    .cat-card-trigger:hover {
+      background-color: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), calc(var(--bulma-text-l) + var(--bulma-hover-background-l-delta)));
+    }
+
+    // Dark in the light theme and light in the dark one, this header hides the
+    // usual focus color. The page color stands out in both, drawn far enough in
+    // that the header also shows outside the ring.
+    .cat-card-trigger:focus-visible {
+      outline-color: var(--bulma-scheme-main);
+      outline-offset: -4px;
     }
   }
 }

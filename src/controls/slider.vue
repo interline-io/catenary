@@ -208,6 +208,8 @@ provide('sliderSetValue', setValue)
       // consumers can theme the focus color independently of the link color.
       outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
       outline-offset: 4px;
+      // Page color in the gap, so the ring also shows on a tinted panel.
+      box-shadow: 0 0 0 4px var(--bulma-scheme-main);
       border-radius: var(--bulma-radius-rounded);
     }
 

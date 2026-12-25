@@ -1,0 +1,37 @@
+// Keyboard focus for every control, and for an app's own links and Bulma buttons.
+
+// Bulma draws focus in the raw link color, which fades into the page in one theme
+// or the other. Take the shade it adjusts for contrast with each theme instead.
+//
+// On body, below the root where Bulma sets this, so stylesheet order does not
+// matter. :where() leaves an app's own body rule to win.
+:where(body),
+body :is(.theme-light, .theme-dark, [data-theme]) {
+  --bulma-focus-l: var(--bulma-link-on-scheme-l);
+}
+
+// The ring takes the focus color and the gap inside takes the page color, so one of
+// the two shows on almost any background. The classes are named because Bulma removes
+// their outline with rules that outrank the first line.
+//
+// Other fields change their border color on focus or show a text cursor. A colored
+// select does neither.
+body :is(a, button, summary):focus-visible,
+body :is(.button, .pagination-previous, .pagination-next, .pagination-link):focus-visible,
+body .select:is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) select:focus-visible {
+  outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bulma-scheme-main);
+}
+
+// A close button sits on the color of its message or tag. The strongest text color
+// and the page color are far enough apart that one of them shows on any fill.
+body .delete:focus-visible {
+  outline-color: var(--bulma-text-strong);
+}
+
+// High contrast mode removes the glow from a focused field, and gives this
+// transparent outline a visible color.
+body :is(.input, .textarea, .select select):focus-visible {
+  outline: 2px solid transparent;
+}
