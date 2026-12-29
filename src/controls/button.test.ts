@@ -96,6 +96,47 @@ describe('CatButton', () => {
     expect(notLoading.find('.is-sr-only').exists()).toBe(false)
   })
 
+  it('keeps focus while loading, and comes back as the same button', async () => {
+    const wrapper = mount(CatButton, { attachTo: document.body, slots: { default: 'Save' } })
+    const button = wrapper.get('button').element
+    button.focus()
+
+    await wrapper.setProps({ loading: true })
+    expect(button.disabled).toBe(false)
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(button)
+
+    await wrapper.setProps({ loading: false })
+    expect(button.hasAttribute('aria-disabled')).toBe(false)
+    expect(document.activeElement).toBe(button)
+    wrapper.unmount()
+  })
+
+  it('ignores a press while loading', async () => {
+    const heard: string[] = []
+    const wrapper = mount({
+      components: { CatButton },
+      setup: () => ({ hear: (what: string) => heard.push(what) }),
+      template: `
+        <form @submit.prevent="hear('submit')" @click="hear('around')">
+          <cat-button type="submit" loading @click="hear('click')">Save</cat-button>
+        </form>`
+    }, { attachTo: document.body })
+
+    wrapper.get('button').element.click()
+    expect(heard).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('is disabled when both disabled and loading', () => {
+    const wrapper = mountComponent(CatButton, {
+      props: { disabled: true, loading: true },
+      slots: { default: 'Save' }
+    })
+    testDisabledState(wrapper, 'button')
+    expect(wrapper.get('button').attributes('aria-disabled')).toBeUndefined()
+  })
+
   it('handles disabled state', () => {
     const wrapper = mountComponent(CatButton, {
       props: { disabled: true },
@@ -282,11 +323,14 @@ describe('CatButton', () => {
       expect(wrapper.get('a.button').attributes('href')).toBe('/stations/7')
     })
 
-    it.each([{ disabled: true }, { loading: true }])('cannot be followed while %o', async (state) => {
+    it.each([
+      [{ disabled: true }, 'disabled'],
+      [{ loading: true }, 'aria-disabled']
+    ])('cannot be followed while %o', async (state, attribute) => {
       for (const target of [{ to: '/stations/7' }, { href: 'https://example.com/' }]) {
         const { wrapper } = await mountLinkButton({ ...target, ...state })
         expect(wrapper.find('a').exists()).toBe(false)
-        expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+        expect(wrapper.get('button').attributes(attribute)).toBeDefined()
       }
     })
   })
