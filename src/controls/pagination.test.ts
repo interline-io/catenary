@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import CatPagination from './pagination.vue'
 import { expectNoAxeViolations } from '../testutil/component-helpers'
@@ -59,17 +60,43 @@ describe('cat-pagination accessible names', () => {
     wrapper.unmount()
   })
 
-  it('disables previous on the first page and next on the last page', async () => {
+  it('makes previous unavailable on the first page and next on the last page', async () => {
     const wrapper = mount(CatPagination, {
       attachTo: document.body,
       props: { total: 200, perPage: 10, current: 1 }
     })
-    expect(wrapper.find('.pagination-previous').attributes('disabled')).toBeDefined()
-    expect(wrapper.find('.pagination-next').attributes('disabled')).toBeUndefined()
+    const previous = wrapper.get('.pagination-previous')
+    const next = wrapper.get('.pagination-next')
+    expect(previous.attributes('aria-disabled')).toBe('true')
+    expect(next.attributes('aria-disabled')).toBeUndefined()
+    await previous.trigger('click')
+    expect(wrapper.emitted('update:current')).toBeUndefined()
 
     await wrapper.setProps({ current: 20 })
-    expect(wrapper.find('.pagination-previous').attributes('disabled')).toBeUndefined()
-    expect(wrapper.find('.pagination-next').attributes('disabled')).toBeDefined()
+    expect(previous.attributes('aria-disabled')).toBeUndefined()
+    expect(next.attributes('aria-disabled')).toBe('true')
+    await next.trigger('click')
+    expect(wrapper.emitted('update:current')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['Previous page', 2, 1],
+    ['Next page', 19, 20],
+    ['Page 1', 7, 1],
+    ['Page 20', 7, 20]
+  ])('keeps focus on %s when pressed from page %i', async (name, from, to) => {
+    const wrapper = mount(CatPagination, {
+      attachTo: document.body,
+      props: { total: 200, perPage: 10, current: from }
+    })
+    const button = wrapper.get<HTMLButtonElement>(`[aria-label="${name}"]`).element
+    button.focus()
+    button.click()
+    await nextTick()
+    expect(wrapper.get('[aria-current="page"]').text()).toBe(String(to))
+    expect(document.activeElement).toBe(button)
+    expect(button.disabled).toBe(false)
     wrapper.unmount()
   })
 

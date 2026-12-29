@@ -3,7 +3,8 @@
     <button
       type="button"
       class="pagination-previous"
-      :disabled="isFirst"
+      :class="{ 'is-disabled': isFirst }"
+      :aria-disabled="isFirst || undefined"
       :aria-label="ariaPreviousLabel"
       @click="changePage(current - 1)"
     >
@@ -12,55 +13,29 @@
     <button
       type="button"
       class="pagination-next"
-      :disabled="isLast"
+      :class="{ 'is-disabled': isLast }"
+      :aria-disabled="isLast || undefined"
       :aria-label="ariaNextLabel"
       @click="changePage(current + 1)"
     >
       <cat-icon icon="chevron-right" />
     </button>
     <ul class="pagination-list">
-      <!-- First page -->
-      <li v-if="hasFirst">
+      <!-- One keyed list, so a page's button stays the same element, and keeps focus,
+           as the range moves to include that page. -->
+      <li v-for="item in items" :key="item">
         <button
+          v-if="typeof item === 'number'"
           type="button"
           class="pagination-link"
-          aria-label="Page 1"
-          @click="changePage(1)"
+          :class="{ 'is-current': item === current }"
+          :aria-label="`Page ${item}`"
+          :aria-current="item === current ? 'page' : undefined"
+          @click="changePage(item)"
         >
-          1
+          {{ item }}
         </button>
-      </li>
-      <li v-if="hasFirstEllipsis">
-        <span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
-      </li>
-
-      <!-- Pages in range -->
-      <li v-for="page in pagesInRange" :key="page">
-        <button
-          type="button"
-          class="pagination-link"
-          :class="{ 'is-current': page === current }"
-          :aria-label="`Page ${page}`"
-          :aria-current="page === current ? 'page' : undefined"
-          @click="changePage(page)"
-        >
-          {{ page }}
-        </button>
-      </li>
-
-      <!-- Last page -->
-      <li v-if="hasLastEllipsis">
-        <span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
-      </li>
-      <li v-if="hasLast">
-        <button
-          type="button"
-          class="pagination-link"
-          :aria-label="`Page ${pageCount}`"
-          @click="changePage(pageCount)"
-        >
-          {{ pageCount }}
-        </button>
+        <span v-else class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
       </li>
     </ul>
   </nav>
@@ -182,6 +157,16 @@ const pagesInRange = computed(() => {
   return pages
 })
 
+// The list in order: the first and last pages, an ellipsis for each gap, and the range.
+const items = computed(() => {
+  const list: (number | 'gap-before' | 'gap-after')[] = [...pagesInRange.value]
+  if (hasFirstEllipsis.value) list.unshift('gap-before')
+  if (hasFirst.value) list.unshift(1)
+  if (hasLastEllipsis.value) list.push('gap-after')
+  if (hasLast.value) list.push(pageCount.value)
+  return list
+})
+
 const paginationClasses = computed(() => {
   const classes: string[] = []
 
@@ -214,9 +199,8 @@ function changePage (page: number) {
   .pagination-link {
     cursor: pointer;
 
-    &:disabled {
+    &.is-disabled {
       cursor: not-allowed;
-      opacity: 0.5;
     }
   }
 }

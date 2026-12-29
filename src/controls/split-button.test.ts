@@ -243,10 +243,10 @@ describe('cat-split-button behavior', () => {
     }
   })
 
-  it('loading disables the action half but leaves the menu usable', async () => {
+  it('loading makes the action half unavailable but leaves the menu usable', async () => {
     const wrapper = mountSplitButton({ loading: true })
     const { action, toggle } = halves(wrapper)
-    expect(action.attributes('disabled')).toBeDefined()
+    expect(action.attributes('aria-disabled')).toBe('true')
     expect(action.attributes('aria-busy')).toBe('true')
     expect(toggle.attributes('disabled')).toBeUndefined()
     await toggle.trigger('click')

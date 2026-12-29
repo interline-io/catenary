@@ -646,6 +646,13 @@ onUnmounted(() => {
   .modal-card-foot {
     justify-content: flex-end;
   }
+
+  // These take focus only so the next Tab starts inside the dialog. Neither is a
+  // control, so neither shows a ring.
+  .modal-card-title:focus,
+  .cat-modal-body-content:focus {
+    outline: none;
+  }
 }
 
 // position="top". .modal is a centered column, so the card moves to the top on

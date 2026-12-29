@@ -278,3 +278,19 @@ if (process.env.NODE_ENV !== 'production') {
   }, { flush: 'post' })
 }
 </script>
+
+<style lang="scss" scoped>
+.field.has-addons {
+  // Joined buttons continue on a second line when the row is too narrow. A group with
+  // a text field or select stays on one line, where the field shrinks instead.
+  &:not(:has(.input, .select, .textarea)) {
+    flex-wrap: wrap;
+  }
+
+  // Joined controls overlap by a pixel, and the later one covers the edge of the one
+  // before. Below Bulma's hover (2) and focus (3).
+  :deep(.button[aria-pressed="true"]) {
+    z-index: 1;
+  }
+}
+</style>

@@ -40,7 +40,7 @@ import CatIcon from './icon.vue'
 import IconGlyph from './icon-glyph.vue'
 import CatLink from './link.vue'
 import { NativeButton, NativeLink } from '../util/native-element'
-import { BLANK_URL, sanitizeUrl } from '../util/sanitize'
+import { sanitizeUrl } from '../util/sanitize'
 
 /**
  * Button component with Bulma styling.
@@ -65,8 +65,15 @@ const emit = defineEmits<{
   click: [event: MouseEvent]
 }>()
 
+// A loading button can still be pressed, so it swallows the click: no form submits,
+// and nothing around the button hears one.
 function handleClick (event: MouseEvent): void {
-  if (!props.disabled && !props.loading) {
+  if (props.loading) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+  if (!props.disabled) {
     emit('click', event)
   }
 }
@@ -84,7 +91,8 @@ interface Props {
   size?: ButtonSize
 
   /**
-   * Show loading spinner and disable button.
+   * Show loading spinner and ignore presses. The button keeps keyboard focus,
+   * and is marked `aria-disabled` rather than `disabled`.
    * @default false
    */
   loading?: boolean
@@ -255,18 +263,25 @@ const isIconOnly = computed((): boolean =>
   !!props.icon && !props.label && !props.iconLeft && !props.iconRight && !slots.default)
 
 // A link cannot be disabled, so a disabled or loading one renders as a button.
+//
+// The browser takes focus away from a button that becomes `disabled`, so a loading
+// one is `aria-disabled` instead.
 const root = computed(() => {
-  const disabled = props.disabled || props.loading
-  if (!disabled && (props.to || props.routeKey)) {
+  const unavailable = props.disabled || props.loading
+  if (!unavailable && (props.to || props.routeKey)) {
     return { is: CatLink, props: { to: props.to, routeKey: props.routeKey, target: props.target } }
   }
-  if (!disabled && props.href) {
-    // Only the verdict of sanitizeUrl counts. The URL it returns is decoded, so an
-    // encoded query would arrive changed.
-    const href = sanitizeUrl(props.href) === BLANK_URL ? BLANK_URL : props.href
-    return { is: NativeLink, props: { href, target: props.target } }
+  if (!unavailable && props.href) {
+    return { is: NativeLink, props: { href: sanitizeUrl(props.href), target: props.target } }
   }
-  return { is: NativeButton, props: { type: props.type, disabled } }
+  return {
+    is: NativeButton,
+    props: {
+      'type': props.type,
+      'disabled': props.disabled,
+      'aria-disabled': (props.loading && !props.disabled) || undefined
+    }
+  }
 })
 
 const buttonClasses = computed(() => {
@@ -322,3 +337,22 @@ const iconSize = computed((): 'small' | 'medium' | 'large' | undefined => {
   return 'small'
 })
 </script>
+
+<style lang="scss" scoped>
+// Bulma draws only the `disabled` attribute as unavailable. The two deltas are what
+// Bulma changes on hover and press.
+.button[aria-disabled="true"] {
+  --bulma-button-background-l-delta: 0%;
+  --bulma-button-border-l-delta: 0%;
+
+  box-shadow: var(--bulma-button-disabled-shadow);
+  opacity: var(--bulma-button-disabled-opacity);
+  cursor: not-allowed;
+
+  // Bulma's spinner has the color that shows on the variant, so an inverted button
+  // takes the variant's color while loading.
+  &.is-inverted.is-loading {
+    background-color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-background-l));
+  }
+}
+</style>
