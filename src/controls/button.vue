@@ -14,20 +14,19 @@
       v-bind="{ ...root.props, ...$attrs }"
       @click="handleClick"
     >
-      <span v-if="loading" class="icon is-small" aria-hidden="true">
-        <icon-glyph name="loading" spin />
-      </span>
-      <!-- The spinner glyph has no text alternative, so expose the loading
-           state as text. Joins the visible label in the accessible name
-           (e.g. "Loading Save"); buttons named via aria-label keep that name
-           and rely on aria-busy. -->
-      <span v-if="loading" class="is-sr-only">{{ ariaLoadingLabel }}</span>
-      <cat-icon v-if="iconLeft && !loading" :icon="iconLeft" :size="iconSize" />
-      <cat-icon v-if="isIconOnly && !loading" :icon="icon" :size="iconSize" />
+      <!-- While loading, Bulma's is-loading draws the spinner over the icons and
+           label. They turn transparent but stay, so the button keeps its size. -->
+      <cat-icon v-if="iconLeft" :icon="iconLeft" :size="iconSize" />
+      <cat-icon v-if="isIconOnly" :icon="icon" :size="iconSize" />
       <span v-if="$slots.default || label">
+        <!-- The spinner has no text alternative, so the loading state joins the
+             label in the accessible name ("Loading Save"). A button named by
+             aria-label keeps that name and relies on aria-busy. Inside the
+             label because Bulma spaces an icon by its place among its siblings. -->
+        <span v-if="loading" class="is-sr-only">{{ ariaLoadingLabel }}</span>
         <slot>{{ label }}</slot>
       </span>
-      <cat-icon v-if="iconRight && !loading" :icon="iconRight" :size="iconSize" />
+      <cat-icon v-if="iconRight" :icon="iconRight" :size="iconSize" />
     </component>
   </div>
 </template>
@@ -37,7 +36,6 @@ import { computed, useSlots } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { ButtonVariant, ButtonSize } from './types'
 import CatIcon from './icon.vue'
-import IconGlyph from './icon-glyph.vue'
 import CatLink from './link.vue'
 import { NativeButton, NativeLink } from '../util/native-element'
 import { sanitizeUrl } from '../util/sanitize'

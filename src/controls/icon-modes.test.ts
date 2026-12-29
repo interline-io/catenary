@@ -95,7 +95,7 @@ describe('iconSprite', () => {
     wrapper.unmount()
   })
 
-  it('keeps spin and size on the <use> form', async () => {
+  it('keeps size on the <use> form', async () => {
     const wrapper = mount(defineComponent({
       render: () => [h(CatIcon, { icon: 'loading', size: 'large' }), h(CatIconSprite)]
     }), withPlugin({ iconSprite: true }))
