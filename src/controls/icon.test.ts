@@ -124,9 +124,8 @@ describe('cat-icon rendering', () => {
 
 describe('icons inside other controls', () => {
   it('render as SVG without the webfont', async () => {
-    const button = mount(CatButton, { props: { loading: true }, slots: { default: 'Save' } })
-    const spinner = button.find('svg[data-icon="loading"]')
-    expect(spinner.classes()).toContain('cat-icon-spin')
+    const button = mount(CatButton, { props: { iconLeft: 'download', label: 'Save' } })
+    expect(button.find('svg[data-icon="download"]').exists()).toBe(true)
 
     const pagination = mount(CatPagination, { props: { total: 50, perPage: 10, current: 2 } })
     expect(pagination.find('svg[data-icon="chevron-left"]').exists()).toBe(true)

@@ -88,12 +88,24 @@ describe('CatButton', () => {
     const button = wrapper.find('button')
     expect(button.attributes('aria-busy')).toBe('true')
     expect(wrapper.find('.is-sr-only').text()).toBe('Loading')
-    // The spinner glyph itself stays hidden; the text carries the state.
-    expect(wrapper.find('svg[data-icon="loading"]').element.closest('[aria-hidden="true"]')).not.toBeNull()
 
     const notLoading = mountComponent(CatButton, { slots: { default: 'Save' } })
     expect(notLoading.find('button').attributes('aria-busy')).toBeUndefined()
     expect(notLoading.find('.is-sr-only').exists()).toBe(false)
+  })
+
+  it('keeps its icons in place while loading, so its size does not change', async () => {
+    const icons = (loading: boolean, props: Record<string, unknown>) => {
+      const wrapper = mountComponent(CatButton, { props: { ...props, loading } })
+      return wrapper.findAll('button > *').map(child => child.find('svg').exists() ? child.html() : 'label')
+    }
+    for (const props of [
+      { iconLeft: 'download', iconRight: 'close', label: 'Save' },
+      { icon: 'magnify', ariaLabel: 'Search' },
+      { label: 'Save' }
+    ]) {
+      expect(icons(true, props)).toEqual(icons(false, props))
+    }
   })
 
   it('keeps focus while loading, and comes back as the same button', async () => {
