@@ -1,5 +1,13 @@
 # @interline-io/catenary
 
+## 0.23.1
+
+### Patch Changes
+
+- [#144](https://github.com/interline-io/catenary/pull/144) [`1537015`](https://github.com/interline-io/catenary/commit/15370153c2b2e7224014d6293b8754c26dba18b6) Thanks [@irees](https://github.com/irees)! - `cat-button` keeps its size while `loading`. It used to swap its icons for a second, invisible spinner icon, so a label or icon-only button grew and one with two icons shrank. The button's own icons now stay in place under the spinner, where they are transparent. The `cat-icon-spin` class and the button's hidden `loading` icon are gone.
+
+- [#146](https://github.com/interline-io/catenary/pull/146) [`70afaff`](https://github.com/interline-io/catenary/commit/70afaffa026d15bbc78bafd344ea0900fb8d3ff5) Thanks [@irees](https://github.com/irees)! - `cat-icon` sits at the same height beside text whether it draws an SVG or the webfont. An SVG icon used to sit an eighth of its size too high (2px for a small icon, 3px by default, 6px for a large one), and could make its line, table row or button that much taller. A registered icon beside text now moves down to match. An app's own `vertical-align` on an icon still applies.
+
 ## 0.23.0
 
 ### Minor Changes
