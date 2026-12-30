@@ -126,4 +126,23 @@ const glyphPx = computed(() => {
   justify-content: center;
   line-height: 1;
 }
+
+// An SVG's bottom edge stands on the text's baseline, which the webfont's glyph
+// passes by an eighth of its size. Lower the SVG to match. `:where` lets an
+// app's own `vertical-align` win.
+:where(.icon:has(> svg)) {
+  vertical-align: -3px;
+}
+
+:where(.icon.is-small:has(> svg)) {
+  vertical-align: -0.125em;
+}
+
+:where(.icon.is-medium:has(> svg)) {
+  vertical-align: -4.5px;
+}
+
+:where(.icon.is-large:has(> svg)) {
+  vertical-align: -6px;
+}
 </style>
